@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "bijli_desk",
+      "front_man": "bijli_desk_assistant",
+      "aliases": [
+        "bijli_desk",
+        "bijli_desk_assistant"
+      ],
+      "url": "bijli_desk"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

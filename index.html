@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bijli Desk: check your electricity bill and the 200-unit limit</title>
+  <meta name="description" content="Check a Pakistan household electricity bill against NEPRA's notified tariff, and see how many units are left before the price jumps.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="script.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Bijli Desk <span lang="ur" dir="rtl">بجلی ڈیسک</span></h1>
+    <p>Check your household electricity bill against NEPRA's notified tariff, and see how many units are left before the price jumps.</p>
+  </header>
+  <main>
+    <section aria-labelledby="calc-heading" class="card">
+      <h2 id="calc-heading">Bill check</h2>
+      <p class="muted">Take the numbers from your bill. Bijli Desk works out the base charges (units and fixed charge). Add the FCA and QTA per unit from your bill to include them. Taxes are not included.</p>
+      <form id="bill-form" novalidate>
+        <div class="grid">
+          <label>Units this month (or so far)
+            <input id="f-units" name="units" type="number" min="0" max="5000" step="1" required inputmode="numeric">
+          </label>
+          <label>Sanctioned load (kW)
+            <input id="f-sanctionedLoadKw" name="sanctionedLoadKw" type="number" min="0.1" max="4.9" step="0.1" required inputmode="decimal">
+          </label>
+          <label>Phase
+            <select id="f-phase" name="phase"><option value="single">Single phase</option><option value="three">Three phase</option></select>
+          </label>
+          <label>Category
+            <select id="f-category" name="category">
+              <option value="auto">Work it out from my past 6 months</option>
+              <option value="protected">Protected (as on my bill)</option>
+              <option value="unprotected">Unprotected (as on my bill)</option>
+              <option value="lifeline">Lifeline (as on my bill)</option>
+            </select>
+          </label>
+        </div>
+        <fieldset>
+          <legend>Units in each of the past 6 months (from the bill's history table)</legend>
+          <div class="months">
+            <label>1<input id="f-m1" name="m1" type="number" min="0" max="5000" step="1" inputmode="numeric"></label>
+            <label>2<input id="f-m2" name="m2" type="number" min="0" max="5000" step="1" inputmode="numeric"></label>
+            <label>3<input id="f-m3" name="m3" type="number" min="0" max="5000" step="1" inputmode="numeric"></label>
+            <label>4<input id="f-m4" name="m4" type="number" min="0" max="5000" step="1" inputmode="numeric"></label>
+            <label>5<input id="f-m5" name="m5" type="number" min="0" max="5000" step="1" inputmode="numeric"></label>
+            <label>6<input id="f-m6" name="m6" type="number" min="0" max="5000" step="1" inputmode="numeric"></label>
+          </div>
+        </fieldset>
+        <div class="grid">
+          <label>Highest month in the last 12 months (for lifeline, optional)
+            <input id="f-highestLast12Months" name="highestLast12Months" type="number" min="0" max="5000" step="1" inputmode="numeric">
+          </label>
+          <label>FCA per unit from your bill (optional)
+            <input id="f-fcaPerUnit" name="fcaPerUnit" type="number" min="-50" max="50" step="0.01" inputmode="decimal">
+          </label>
+          <label>QTA per unit from your bill (optional)
+            <input id="f-qtaPerUnit" name="qtaPerUnit" type="number" min="-50" max="50" step="0.01" inputmode="decimal">
+          </label>
+        </div>
+        <p id="form-error" class="error" role="alert" hidden></p>
+        <div class="buttons">
+          <button type="submit">Check my bill</button>
+          <button type="reset" class="secondary">Clear</button>
+        </div>
+      </form>
+      <div id="result" hidden aria-live="polite">
+        <p class="total">Base bill before taxes: <strong id="result-total"></strong></p>
+        <p id="result-group"></p>
+        <table><tbody id="result-lines"></tbody></table>
+        <p id="result-limit" class="limit"></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="plan-heading" class="card">
+      <h2 id="plan-heading">Plan the rest of the month</h2>
+      <p class="muted">Uses the bill check above: put the units on your meter since the last reading in "Units this month (or so far)". Bijli Desk works out your daily pace, where it ends the month, and the units a day that keep you under the next price jump.</p>
+      <form id="plan-form" novalidate>
+        <div class="grid">
+          <label>Days since the last meter reading
+            <input id="p-daysPassed" name="daysPassed" type="number" min="1" max="40" step="1" required inputmode="numeric">
+          </label>
+          <label>Days in the billing month (optional, 30 if blank)
+            <input id="p-cycleDays" name="cycleDays" type="number" min="25" max="40" step="1" inputmode="numeric">
+          </label>
+          <label>Stay at or under this many units (optional)
+            <input id="p-targetUnits" name="targetUnits" type="number" min="1" max="5000" step="1" inputmode="numeric" placeholder="200">
+          </label>
+        </div>
+        <p id="plan-error" class="error" role="alert" hidden></p>
+        <div class="buttons">
+          <button type="submit">Plan my month</button>
+        </div>
+      </form>
+      <div id="plan-result" hidden aria-live="polite">
+        <table><tbody id="plan-lines"></tbody></table>
+        <p id="plan-note" class="limit"></p>
+      </div>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask Bijli Desk <span lang="ur" dir="rtl">بجلی ڈیسک سے پوچھیں</span></h2>
+      <p>Ask in English, Urdu or Roman Urdu. The assistant uses the same tariff code as the bill check above, so every number comes from the notified schedule, not from the AI model.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. Never share your consumer number, CNIC or name: only units and load are needed.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="schedule-heading" class="card">
+      <h2 id="schedule-heading">The notified schedule</h2>
+      <p class="muted">A-1 residential, sanctioned load below 5 kW, for LESCO, MEPCO, FESCO, IESCO, GEPCO, PESCO, HESCO, SEPCO, QESCO, TESCO and HAZECO. Source: <a id="schedule-source" href="#"></a>. Definitions: <a id="definitions-source" href="#"></a>. Checked on <span id="checked-on"></span>.</p>
+      <table class="schedule">
+        <thead><tr><th>Group</th><th>Units in the month</th><th>Rs per unit</th><th>Fixed, Rs per kW</th></tr></thead>
+        <tbody id="schedule-rows"></tbody>
+      </table>
+      <h3>How the rules work</h3>
+      <ul id="schedule-rules"></ul>
+      <h3>Not included</h3>
+      <ul id="not-included"></ul>
+    </section>
+  </main>
+  <footer class="muted">
+    <p>Bijli Desk is an independent tool and is not part of NEPRA or any distribution company. Your bill from your distribution company is the final word.</p>
+  </footer>
+</body>
+</html>

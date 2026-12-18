@@ -1,0 +1,124 @@
+# Bijli Desk بجلی ڈیسک
+
+Bijli Desk checks a Pakistan household electricity bill against NEPRA's notified
+residential tariff, and shows how many units are left before the price jumps. It answers
+in English, Urdu or Roman Urdu.
+
+Live page: https://whatever0148-cmd.github.io/bijli-desk/
+Network: https://whatever0148-cmd.github.io/bijli-desk/bijli_desk.network.json
+
+Built by Ahmed (BS Artificial Intelligence, University of Management and Technology,
+Lahore) for the Open Agentic Web Challenge.
+
+## Why
+
+Most households in Pakistan pay on a slab tariff. A protected household (200 units or
+less in each of the past 6 months) pays Rs 13.01 a unit for 101 to 200 units. Going one
+unit over 200 bills the whole month at unprotected rates and ends protected status for
+the next 6 months. For a 2 kW household, 200 units is Rs 2,955 before taxes and 201
+units is Rs 7,353.10. People find this out from the bill, after the month is over.
+
+Bijli Desk answers three questions with the notified numbers:
+
+1. Is my bill right? The base bill, line by line, with the group and why.
+2. How many units are left before the price jumps, and what does one unit over cost?
+3. How do I stay under it? The daily pace, where it ends the month, the units a day
+   that keep the household under, and which of the visitor's own appliances to run less.
+
+## How it works
+
+- `tariff.js` holds the schedule (S.R.O. 279(I)/2026, Annex-A-1, effective 12 February
+  2026) and the bill math. `plan.js` plans the month and adds up appliances. Both are
+  plain JavaScript with tests, and have no page access.
+- The page's forms (bill check, month planner) call that code directly. They work with no
+  AI and no key.
+- The assistant is a two-agent network run in the visitor's browser by the Open Agentic
+  Web runtime:
+  - `bijli_desk_assistant` talks to the visitor, reads the schedule, checks bills and
+    slab limits, compares ranges and fills the page's bill check when asked.
+  - `bijli_desk_planner` runs the month plan: pace, daily budget, then appliance cuts.
+    It cannot see the chat, so the front agent sends it every number in one request.
+- Every rupee amount comes from a tool result. The model explains; the code counts.
+  The instructions say what the site cannot do (taxes, future FCA, reading a bill from a
+  photo, time of use meters, K-Electric) and never to ask for a consumer number, CNIC or
+  name.
+- The action bridge (`bridge/`) shares six reads with every agent site:
+  `get_tariff_schedule`, `calculate_bill`, `check_slab_limit`, `compare_units`,
+  `plan_month` and `appliance_units`. They run the same code on numbers the caller sends
+  and read nothing from this page. A solar, budgeting or utility site can call
+  Bijli Desk's network and get the notified numbers instead of guessing them. The page's
+  own form reads and the bill check fill are not shared.
+
+## Privacy
+
+The bill check and the planner run in the browser and send nothing anywhere. The
+assistant sends the visitor's messages, and the page data it reads, to the LLM provider
+the visitor picks in **⚙ AI model settings**. The site does not pay for model calls, so
+the visitor brings a key (or signs in with OpenRouter or Otari). To stop using a key,
+select **Delete setup** under **Advanced settings (optional)**, then close the tab: the
+tab keeps using the key until it is closed.
+
+## Limits
+
+- Residential A-1, sanctioned load below 5 kW, the 11 ex-WAPDA distribution companies.
+  Not K-Electric, time of use meters, prepaid, commercial, industrial or agricultural.
+- Base charges only: energy charge, fixed charge, and the FCA and QTA per unit the visitor
+  copies from the bill. No sales tax, income tax, electricity duty or TV fee.
+- Bijli Desk bills an unprotected month at the reached slab's rate for every unit, which
+  is how it reads the schedule. The visitor's bill from the distribution company is the
+  final word.
+- The schedule was checked on 18 December 2026. A new notification changes `tariff.js`
+  and its tests.
+
+## Run it
+
+The commands below assume this folder and a copy of
+[agentic-web](https://github.com/cognizant-ai-labs/agentic-web) side by side, and Node.js
+22 or newer. From this folder:
+
+```shell
+node --test "tests/*.test.mjs"
+node ../agentic-web/skills/agentify-website/scripts/build_network.mjs bijli_desk.hocon --manifest agent-manifest.json --check
+node ../agentic-web/skills/agentify-website/scripts/serve_site.mjs . --port 8080
+```
+
+Then open http://127.0.0.1:8080/. On `localhost` and `127.0.0.1` the runtime keeps saved
+setups, keys included, in a cookie for every local port, so use a key with a low spending
+limit and delete the setup afterwards.
+
+`bijli_desk.hocon` is the source of the network. After changing it, run
+`build_network.mjs` without `--check` to write `bijli_desk.network.json`, `agent-mcp.json`,
+`.well-known/` and `bridge/agent-manifest.json` again.
+
+The `check` workflow runs the tests, checks the network file and runs the challenge's
+conformance check on the page in Chrome, on every push.
+
+## Files
+
+| File | What it is |
+| --- | --- |
+| `index.html`, `styles.css`, `script.js` | The page: bill check, month planner, assistant, schedule |
+| `tariff.js` | The notified schedule and the bill math |
+| `plan.js` | Month planner and appliance units |
+| `bill-tools.js` | Input schemas and wrappers shared by the page and the bridge |
+| `site-actions.js` | The page's actions for the agents |
+| `site.js` | Mounts the assistant |
+| `bijli_desk.hocon` | The agent network source |
+| `bijli_desk.network.json` | The built network |
+| `agent-manifest.json`, `links.json`, `agent-mcp.json`, `.well-known/` | Manifest and discovery files |
+| `bridge/` | The action bridge other sites call |
+| `runtime/` | The Open Agentic Web browser runtime, copied unchanged |
+| `tests/` | Tests for the tariff, the planner, the agents and the page |
+| `docs/` | Submission text and video script |
+
+## Sources
+
+- NEPRA, S.R.O. 279(I)/2026 dated 12-02-2026, Annex-A-1:
+  https://nepra.org.pk/tariff/Tariff/Notifications/2026/02%20Feb/S.R.O.%20279(1)2026%20dated%2012-02-2026.pdf
+- NEPRA, TRF-100 determination for XWDISCOs, 23-09-2021 (protected and lifeline
+  definitions):
+  https://www.nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2021/TRF-100%20Determination%20XWDISCOs%2023-09-2021%2037543-45.PDF
+
+## License
+
+MIT. `runtime/` keeps its own license from agentic-web.

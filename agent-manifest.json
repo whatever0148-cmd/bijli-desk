@@ -1,0 +1,86 @@
+{
+  "brand": "Bijli Desk Assistant",
+  "networks": [
+    {
+      "name": "bijli_desk",
+      "front_man": "bijli_desk_assistant",
+      "hocon": "./bijli_desk.network.json",
+      "description": "Checks a Pakistan household electricity bill against NEPRA's notified tariff and says how many units are left before the price jumps, in English, Urdu or Roman Urdu.",
+      "tags": [
+        "agentified-website",
+        "electricity",
+        "pakistan",
+        "urdu"
+      ],
+      "sample_queries": [
+        "I used 185 units so far, 2 kW load, and my last 6 months were 150, 170, 180, 190, 160 and 175. How many more units before my bill jumps?",
+        "Mera bill 240 units ka aya, load 3 kW hai, pichle 6 mahine 210, 190, 230, 250, 200, 220. Kya ye sahi hai?",
+        "Show me my bill from 150 to 250 units in steps of 10, for a 2 kW load and a protected history, and put 195 units in the bill check on the page.",
+        "Meter reading ko 18 din hue, 130 units ho gaye, load 2 kW, pichle 6 mahine 150, 170, 180, 190, 160, 175. Mere 3 pankhe 80 watt 12 ghante chalte hain aur AC 1500 watt 4 ghante. 200 se neeche kaise rahun?",
+        "What will my electricity bill be next month after taxes?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites can call this network through its action bridge."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "bijli_desk",
+    "front_man": "bijli_desk_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0b5d3b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "bijli_desk",
+        "front_man": "bijli_desk_assistant",
+        "aliases": [
+          "bijli_desk",
+          "bijli_desk_assistant"
+        ],
+        "url": "bijli_desk"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_tariff_schedule",
+      "calculate_bill",
+      "check_slab_limit",
+      "compare_units",
+      "get_page_state",
+      "fill_bill_check",
+      "plan_month",
+      "appliance_units"
+    ]
+  }
+}
