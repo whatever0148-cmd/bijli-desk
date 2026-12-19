@@ -5,6 +5,8 @@ residential tariff, and shows how many units are left before the price jumps. It
 in English, Urdu or Roman Urdu.
 
 Live page: https://whatever0148-cmd.github.io/bijli-desk/
+
+To try the assistant for free, open ⚙ AI model settings and select **Connect with OpenRouter**: it makes a key on a free OpenRouter account and uses a free model, with no card needed (free models have a daily limit).
 Network: https://whatever0148-cmd.github.io/bijli-desk/bijli_desk.network.json
 
 Built by Ahmed (BS Artificial Intelligence, University of Management and Technology,

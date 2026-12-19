@@ -52,8 +52,15 @@ math instead of guessing it.
   one page-state read), with input schemas the runtime validates before anything runs.
 - An action bridge with `callerOrigins: ["*"]` for the six public reads only.
 - BYOK through the runtime's settings panel; peer policy closed; no keys in public files.
-- Conformance file check passes; the repository's workflow runs the page check in Chrome
-  on every push.
+- The challenge's conformance check passes in full, files and page (run in headless Chrome
+  on Dec 19); the repository's workflow runs the page check in Chrome on every push.
+
+## How to test it for free
+
+Open the live page and use the bill check and month planner, which need no AI. For the
+assistant, open ⚙ AI model settings and select Connect with OpenRouter: it makes a key on
+a free OpenRouter account and uses a free model, with no card needed. A Google AI Studio or
+Groq free-tier key, or an Otari key, also works.
 
 ## Impact
 
