@@ -58,9 +58,10 @@
             <input id="f-fcaPerUnit" name="fcaPerUnit" type="number" min="-50" max="50" step="0.01" inputmode="decimal">
           </label>
           <label>QTA per unit from your bill (optional)
-            <input id="f-qtaPerUnit" name="qtaPerUnit" type="number" min="-50" max="50" step="0.01" inputmode="decimal">
+            <input id="f-qtaPerUnit" name="qtaPerUnit" type="number" min="-50" max="50" step="0.0001" inputmode="decimal">
           </label>
         </div>
+        <button type="button" id="use-adjustments" class="secondary" hidden></button>
         <p id="form-error" class="error" role="alert" hidden></p>
         <div class="buttons">
           <button type="submit">Check my bill</button>
@@ -72,6 +73,7 @@
         <p id="result-group"></p>
         <table><tbody id="result-lines"></tbody></table>
         <p id="result-limit" class="limit"></p>
+        <p id="result-ur" class="urdu" lang="ur" dir="rtl"></p>
       </div>
     </section>
 
@@ -98,6 +100,7 @@
       <div id="plan-result" hidden aria-live="polite">
         <table><tbody id="plan-lines"></tbody></table>
         <p id="plan-note" class="limit"></p>
+        <p id="plan-ur" class="urdu" lang="ur" dir="rtl"></p>
       </div>
     </section>
 
@@ -124,6 +127,7 @@
         <thead><tr><th>Group</th><th>Units in the month</th><th>Rs per unit</th><th>Fixed, Rs per kW</th></tr></thead>
         <tbody id="schedule-rows"></tbody>
       </table>
+      <p id="adjustments"></p>
       <h3>How the rules work</h3>
       <ul id="schedule-rules"></ul>
       <h3>Not included</h3>

@@ -12,8 +12,8 @@ export const HOUSEHOLD_PROPERTIES = Object.freeze({
   phase: { type: "string", enum: ["single", "three"], description: "Leave out if unknown; single is assumed." },
   pastSixMonths: { type: "array", minItems: 6, maxItems: 6, items: { type: "integer", minimum: 0, maximum: 5000 }, description: "Units of the past 6 months, from the bill's history. Needed when category is auto." },
   highestLast12Months: { type: "integer", minimum: 0, maximum: 5000, description: "Highest month in the last 12. Only for lifeline. Leave out if unknown." },
-  fcaPerUnit: { type: "number", minimum: -50, maximum: 50, description: "Fuel charges adjustment, Rs per unit, from the bill. Leave out if not given." },
-  qtaPerUnit: { type: "number", minimum: -50, maximum: 50, description: "Quarterly adjustment, Rs per unit, from the bill. Leave out if not given." },
+  fcaPerUnit: { type: "number", minimum: -50, maximum: 50, description: "FCA, Rs per unit, from the bill, or the schedule's currentAdjustments." },
+  qtaPerUnit: { type: "number", minimum: -50, maximum: 50, description: "QTA, Rs per unit, likewise." },
   category: { type: "string", enum: ["auto", "lifeline", "protected", "unprotected"], description: "auto uses pastSixMonths. Another value only when the visitor says what the bill prints." },
 });
 

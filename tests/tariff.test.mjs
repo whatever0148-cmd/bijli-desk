@@ -2,7 +2,7 @@
 // Run: node --test "tests/*.test.mjs"
 import assert from "node:assert/strict";
 import test from "node:test";
-import { TARIFF, computeBill, checkSlabLimit, billTable, classify, rupees } from "../tariff.js";
+import { TARIFF, adjustmentsFor, billTable, checkSlabLimit, classify, computeBill, rupees } from "../tariff.js";
 
 const PROTECTED_HISTORY = [150, 170, 180, 190, 160, 175];
 const UNPROTECTED_HISTORY = [210, 190, 230, 250, 200, 220];
@@ -102,4 +102,29 @@ test("a category given by the visitor is used, and above its limit it falls back
 test("rupee text is shown as on a bill", () => {
   assert.equal(rupees(7353.1), "Rs 7,353.10");
   assert.equal(rupees(-12.5), "-Rs 12.50");
+});
+
+test("the notified adjustments are used only for their own bill months", () => {
+  assert.deepEqual(adjustmentsFor("2026-12"), { fcaPerUnit: 2.86, qtaPerUnit: 1.1948 });
+  assert.deepEqual(adjustmentsFor("2027-02"), { fcaPerUnit: 2.86, qtaPerUnit: 1.1948 });
+  assert.equal(adjustmentsFor("2027-03"), null);
+  assert.equal(adjustmentsFor("2026-11"), null);
+  const bill = computeBill({ units: 200, sanctionedLoadKw: 2, category: "protected", ...adjustmentsFor("2026-12") });
+  assert.equal(bill.adjustments, 810.96);
+  assert.equal(bill.totalBeforeTaxes, 3765.96);
+});
+
+test("every bill from 0 to 1000 units matches a separately written sum of the schedule", () => {
+  // Written apart from tariff.js, with the notified numbers typed in again.
+  const flat = (units, slabs) => slabs.find(([top]) => units <= top);
+  const open = [[100, 22.44, 275], [200, 28.91, 300], [300, 33.1, 350], [400, 36.46, 400], [500, 38.95, 500], [600, 40.22, 675], [700, 41.85, 675], [Infinity, 47.2, 675]];
+  for (let units = 0; units <= 1000; units += 1) {
+    for (const kw of [0.5, 2, 4.9]) {
+      const [, rate, fixed] = flat(units, open);
+      const plain = units * rate + fixed * kw;
+      assert.ok(Math.abs(computeBill({ units, sanctionedLoadKw: kw, category: "unprotected" }).totalBeforeTaxes - plain) < 0.006, `${units} units`);
+      const guarded = units > 200 ? plain : units > 100 ? 1054 + (units - 100) * 13.01 + 300 * kw : units * 10.54 + 200 * kw;
+      assert.ok(Math.abs(computeBill({ units, sanctionedLoadKw: kw, pastSixMonths: [150, 170, 180, 190, 160, 175] }).totalBeforeTaxes - guarded) < 0.006, `${units} units, protected history`);
+    }
+  }
 });

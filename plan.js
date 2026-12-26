@@ -23,6 +23,16 @@ function tenth(value) {
 }
 
 /**
+ * Round up or down to one decimal. Decimals such as 1.1 - 1.0 are stored as a hair more or
+ * less than they are, so a tiny slack keeps 0.1 from becoming 0.2.
+ *
+ * :param value: A number.
+ * :return: The number to 1 decimal, never below (up) or above (down) its true value.
+ */
+const upTenth = (value) => Math.ceil(value * 10 - 1e-6) / 10;
+const downTenth = (value) => Math.floor(value * 10 + 1e-6) / 10;
+
+/**
  * Plan the rest of a billing month so the household stays at or under a number of units.
  *
  * :param input: The household details, with units used so far, daysPassed, cycleDays and an
@@ -50,6 +60,9 @@ export function planMonth(input) {
   const daysLeft = cycleDays - daysPassed;
   const pace = household.units / daysPassed;
   const projectedUnits = Math.round(household.units + pace * daysLeft);
+  if (projectedUnits > 5000) {
+    return { ok: false, reason: `At this pace the month would end at ${projectedUnits} units, more than Bijli Desk covers. Check the units so far and the days since the last reading.`, field: "units" };
+  }
   const projected = checkSlabLimit({ ...household, units: projectedUnits });
   if (!projected.ok) {
     return projected;
@@ -76,7 +89,7 @@ export function planMonth(input) {
   result.targetIs = targetUnits === undefined ? "top of the current slab" : "the visitor's own target";
   result.unitsLeftToTarget = target - household.units;
   result.staysUnderAtThisPace = projectedUnits <= target;
-  result.unitsPerDayToStayUnder = daysLeft === 0 ? null : Math.floor(((target - household.units) / daysLeft) * 10) / 10;
+  result.unitsPerDayToStayUnder = daysLeft === 0 ? null : downTenth((target - household.units) / daysLeft);
   result.billAtTarget = { ...atTarget.now };
   if (atTarget.unitsLeft === 0) {
     result.jumpForOneUnitOverTarget = atTarget.jumpText;
@@ -86,7 +99,7 @@ export function planMonth(input) {
     result.savingIfStayingUnder = money(saving);
     result.savingText = rupees(saving);
     if (result.unitsPerDayToStayUnder !== null) {
-      result.cutPerDayNeeded = Math.ceil((pace - result.unitsPerDayToStayUnder) * 10) / 10;
+      result.cutPerDayNeeded = upTenth(pace - result.unitsPerDayToStayUnder);
     }
   }
   if (atTarget.protectedCliff) {
@@ -131,7 +144,7 @@ export function applianceUnits(input) {
     const row = { name: item.name.trim().slice(0, 40), watts: item.watts, count, hoursPerDay: item.hoursPerDay, unitsPerDay: tenth(perDay), unitsOverDays: tenth(perDay * days) };
     if (cut !== undefined) {
       const hours = cut / ((item.watts * count) / 1000);
-      row.hoursLessADayToSaveAlone = hours <= item.hoursPerDay ? Math.ceil(hours * 10) / 10 : null;
+      row.hoursLessADayToSaveAlone = hours <= item.hoursPerDay ? upTenth(hours) : null;
     }
     rows.push(row);
   }

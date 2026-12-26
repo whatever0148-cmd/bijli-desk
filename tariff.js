@@ -14,7 +14,7 @@ export const TARIFF = Object.freeze({
   id: "nepra-a1-residential-2026-02",
   title: "A-1 residential tariff, sanctioned load below 5 kW (GoP applicable)",
   effectiveFrom: "2026-02-12",
-  checkedOn: "2026-12-18",
+  checkedOn: "2026-12-26",
   companies: ["LESCO", "MEPCO", "FESCO", "IESCO", "GEPCO", "PESCO", "HESCO", "SEPCO", "QESCO", "TESCO", "HAZECO"],
   source: {
     name: "NEPRA S.R.O. 279(I)/2026 dated 12 February 2026, Annex-A-1, GoP applicable variable charges",
@@ -42,6 +42,24 @@ export const TARIFF = Object.freeze({
     Object.freeze({ from: 601, to: 700, rate: 41.85, fixedPerKw: 675 }),
     Object.freeze({ from: 701, to: null, rate: 47.20, fixedPerKw: 675 }),
   ]),
+  // The per-unit adjustments NEPRA notified for bills on top of the schedule. They change
+  // every few months, so they carry the billing months they are for and are never used outside them.
+  currentAdjustments: Object.freeze({
+    billMonths: Object.freeze(["2026-12", "2027-01", "2027-02"]),
+    billMonthsText: "December 2026, January 2027 and February 2027 bills",
+    fcaPerUnit: 2.86,
+    qtaPerUnit: 1.1948,
+    checkedOn: "2026-12-26",
+    note: "Lifeline consumers do not pay the QTA. The adjustments printed on the bill are the final word.",
+    fcaSource: Object.freeze({
+      name: "NEPRA S.R.O. 2353(I)/2026 dated 8 December 2026, order 33(i): FFCA of Rs 2.86 per kWh",
+      url: "https://nepra.org.pk/tariff/Tariff/Notifications/2026/12%20Dec/SRO2353(I)2026%20FFCA%20XWDISCOs%20Oct-2026%20to%20Dec-2026%20Dated%2008-12-2026.PDF",
+    }),
+    qtaSource: Object.freeze({
+      name: "Dawn, on NEPRA's notification of the Rs 1.1948 per kWh quarterly adjustment",
+      url: "https://www.dawn.com/news/2050457/nepra-notifies-fresh-rs119-per-unit-hike",
+    }),
+  }),
   minimumCharge: Object.freeze({ single: 75, three: 150 }),
   rules: Object.freeze([
     "Protected: a non time of use residential consumer who used 200 units or less in each of the past 6 months.",
@@ -83,6 +101,17 @@ export function rupees(value) {
   const parts = Math.abs(money(value)).toFixed(2).split(".");
   parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `${sign}Rs ${parts.join(".")}`;
+}
+
+/**
+ * The notified FCA and QTA for a bill month, or null when none is on file for it.
+ *
+ * :param billMonth: The bill's month as "YYYY-MM".
+ * :return: {fcaPerUnit, qtaPerUnit} or null.
+ */
+export function adjustmentsFor(billMonth) {
+  const known = TARIFF.currentAdjustments;
+  return known.billMonths.includes(billMonth) ? { fcaPerUnit: known.fcaPerUnit, qtaPerUnit: known.qtaPerUnit } : null;
 }
 
 /**

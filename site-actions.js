@@ -34,7 +34,7 @@ class SiteActions {
   static scheduleAction() {
     return {
       name: "get_tariff_schedule",
-      description: "Read the notified A-1 residential schedule: each slab's Rs per unit and fixed Rs per kW, protected and lifeline rules, what is not included, dates and the official source link. Call it before answering about rates, slabs or rules.",
+      description: "Read the notified A-1 residential schedule: each slab's Rs per unit and fixed Rs per kW, protected and lifeline rules, what is not included, the notified FCA and QTA and their bill months, dates and the official source link. Call it before answering about rates, slabs or rules.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: SiteActions.schedule,

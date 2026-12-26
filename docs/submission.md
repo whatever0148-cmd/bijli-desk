@@ -31,6 +31,9 @@ Bijli Desk answers three questions with the notified numbers: is my bill right, 
 units are left before the price jumps, and how do I stay under it. It speaks English, Urdu
 and Roman Urdu, the way people actually type.
 
+The bill check can fill in the fuel and quarterly adjustments NEPRA notified for December to
+February bills, and sums up the result in Urdu as well as English.
+
 The bill check and the month planner are plain JavaScript on the page, with tests, and
 work with no AI. The assistant is a two-agent network that runs in the visitor's browser:
 the front agent talks to the visitor and calls the tariff tools, and a planner agent runs
@@ -52,6 +55,8 @@ math instead of guessing it.
   one page-state read), with input schemas the runtime validates before anything runs.
 - An action bridge with `callerOrigins: ["*"]` for the six public reads only.
 - BYOK through the runtime's settings panel; peer policy closed; no keys in public files.
+- 35 tests, including one that checks every bill from 0 to 1,000 units against a separately
+  written sum of the schedule.
 - The challenge's conformance check passes in full, files and page (run in headless Chrome
   on Dec 19); the repository's workflow runs the page check in Chrome on every push.
 

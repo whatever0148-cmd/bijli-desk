@@ -27,6 +27,9 @@ Bijli Desk answers three questions with the notified numbers:
 3. How do I stay under it? The daily pace, where it ends the month, the units a day
    that keep the household under, and which of the visitor's own appliances to run less.
 
+The bill check and the month plan also sum themselves up in a few lines of Urdu. That Urdu was
+written with an AI assistant's help.
+
 ## How it works
 
 - `tariff.js` holds the schedule (S.R.O. 279(I)/2026, Annex-A-1, effective 12 February
@@ -64,12 +67,13 @@ tab keeps using the key until it is closed.
 
 - Residential A-1, sanctioned load below 5 kW, the 11 ex-WAPDA distribution companies.
   Not K-Electric, time of use meters, prepaid, commercial, industrial or agricultural.
-- Base charges only: energy charge, fixed charge, and the FCA and QTA per unit the visitor
-  copies from the bill. No sales tax, income tax, electricity duty or TV fee.
+- Base charges only: energy charge, fixed charge, and FCA and QTA per unit, copied from the bill
+  or filled with the ones notified for December 2026 to February 2027 bills. Those are
+  offered only in those months. No sales tax, income tax, electricity duty or TV fee.
 - Bijli Desk bills an unprotected month at the reached slab's rate for every unit, which
   is how it reads the schedule. The visitor's bill from the distribution company is the
   final word.
-- The schedule was checked on 18 December 2026. A new notification changes `tariff.js`
+- The schedule was checked again on 26 December 2026. A new notification changes `tariff.js`
   and its tests.
 
 ## Run it
@@ -102,6 +106,7 @@ conformance check on the page in Chrome, on every push.
 | `index.html`, `styles.css`, `script.js` | The page: bill check, month planner, assistant, schedule |
 | `tariff.js` | The notified schedule and the bill math |
 | `plan.js` | Month planner and appliance units |
+| `urdu.js` | The Urdu summaries |
 | `bill-tools.js` | Input schemas and wrappers shared by the page and the bridge |
 | `site-actions.js` | The page's actions for the agents |
 | `site.js` | Mounts the assistant |
@@ -113,10 +118,20 @@ conformance check on the page in Chrome, on every push.
 | `tests/` | Tests for the tariff, the planner, the agents and the page |
 | `docs/` | Submission text and video script |
 
+## How it is tested
+
+35 tests. One compares every bill from 0 to 1,000 units with a separately written sum of the
+schedule. One checks that living on the planner's daily budget really stays within 200 units,
+for every meter reading. Others run the real agent runtime with a scripted model.
+
 ## Sources
 
 - NEPRA, S.R.O. 279(I)/2026 dated 12-02-2026, Annex-A-1:
   https://nepra.org.pk/tariff/Tariff/Notifications/2026/02%20Feb/S.R.O.%20279(1)2026%20dated%2012-02-2026.pdf
+- NEPRA, S.R.O. 2353(I)/2026 dated 08-12-2026 (FCA of Rs 2.86 per unit):
+  https://nepra.org.pk/tariff/Tariff/Notifications/2026/12%20Dec/SRO2353(I)2026%20FFCA%20XWDISCOs%20Oct-2026%20to%20Dec-2026%20Dated%2008-12-2026.PDF
+- Dawn, on NEPRA's quarterly adjustment of Rs 1.1948 per unit:
+  https://www.dawn.com/news/2050457/nepra-notifies-fresh-rs119-per-unit-hike
 - NEPRA, TRF-100 determination for XWDISCOs, 23-09-2021 (protected and lifeline
   definitions):
   https://www.nepra.org.pk/tariff/Tariff/Ex-WAPDA%20DISCOS/2021/TRF-100%20Determination%20XWDISCOs%2023-09-2021%2037543-45.PDF

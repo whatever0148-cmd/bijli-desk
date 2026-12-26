@@ -1,7 +1,8 @@
 // Bijli Desk page script. One page object, App.page, shared by the page's own form and
 // the assistant's actions, so both follow the rules in tariff.js.
-import { TARIFF, computeBill, checkSlabLimit, rupees } from "./tariff.js";
+import { TARIFF, adjustmentsFor, computeBill, checkSlabLimit, rupees } from "./tariff.js";
 import { planMonth } from "./plan.js";
+import { billInUrdu, planInUrdu } from "./urdu.js";
 
 /**
  * The calculator on the page: its inputs, its last result and how it is shown.
@@ -185,6 +186,7 @@ class Calculator {
       }
       warn.textContent = text;
     }
+    document.querySelector("#result-ur").textContent = billInUrdu(bill, limit);
   }
 
   /**
@@ -239,7 +241,38 @@ export class App {
       // Let the browser clear the fields first.
       setTimeout(() => App.page.clear(), 0);
     });
+    App.wireAdjustments(form);
     App.drawSchedule();
+  }
+
+  /**
+   * Offer the notified FCA and QTA while they are current. A visitor who has the bill can
+   * still type the bill's own numbers.
+   *
+   * :param form: The bill check form.
+   * :param month: The month now as "YYYY-MM".
+   */
+  static wireAdjustments(form, month = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }).slice(0, 7)) {
+    const button = document.querySelector("#use-adjustments");
+    const known = adjustmentsFor(month);
+    button.hidden = known === null;
+    if (known === null) {
+      return;
+    }
+    button.textContent = `Use NEPRA's FCA and QTA for ${TARIFF.currentAdjustments.billMonthsText}`;
+    button.addEventListener("click", () => {
+      Calculator.field("fcaPerUnit").value = String(known.fcaPerUnit);
+      Calculator.field("qtaPerUnit").value = String(known.qtaPerUnit);
+      if (Calculator.field("units").value === "") {
+        return;
+      }
+      const shown = App.page.fill(Calculator.readForm());
+      if (shown.ok && shown.bill.group === "lifeline") {
+        // Lifeline consumers do not pay the QTA.
+        Calculator.field("qtaPerUnit").value = "";
+        App.page.fill(Calculator.readForm());
+      }
+    });
   }
 
   /**
@@ -270,6 +303,15 @@ export class App {
       const item = document.createElement("li");
       item.textContent = line;
       missing.append(item);
+    }
+    const known = TARIFF.currentAdjustments;
+    const adjustments = document.querySelector("#adjustments");
+    adjustments.textContent = `For ${known.billMonthsText}: FCA Rs ${known.fcaPerUnit} and QTA Rs ${known.qtaPerUnit} per unit. ${known.note} Sources: `;
+    for (const [index, item] of [known.fcaSource, known.qtaSource].entries()) {
+      const link = document.createElement("a");
+      link.href = item.url;
+      link.textContent = item.name;
+      adjustments.append(index ? "; " : "", link);
     }
     const source = document.querySelector("#schedule-source");
     source.href = TARIFF.source.url;
@@ -351,6 +393,7 @@ export class Planner {
       notes.push(`Losing protected status would cost about ${plan.protectedCliff.extraText} more over the next 6 months at your usual use.`);
     }
     document.querySelector("#plan-note").textContent = notes.join(" ");
+    document.querySelector("#plan-ur").textContent = planInUrdu(plan);
     box.hidden = false;
     return plan;
   }

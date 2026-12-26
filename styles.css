@@ -25,6 +25,8 @@ td:last-child { text-align: right; }
 .limit { padding: 10px 12px; border-radius: 6px; background: #eef5f1; }
 .limit.warn { background: #fff6dd; }
 .limit.danger { background: #fde8e8; color: #7f1d1d; font-weight: 600; }
+.urdu { font-size: 1.12rem; line-height: 2; font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", "Geeza Pro", Tahoma, sans-serif; }
+#use-adjustments { margin-bottom: 12px; }
 footer { max-width: 980px; margin: 0 auto; padding: 0 20px 30px; }
 @media (max-width: 600px) { .months { grid-template-columns: repeat(3, 1fr); } }
 

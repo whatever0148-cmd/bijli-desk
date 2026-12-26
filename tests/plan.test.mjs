@@ -3,6 +3,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { applianceUnits, planMonth } from "../plan.js";
+import { checkSlabLimit, computeBill } from "../tariff.js";
+import { billInUrdu, planInUrdu } from "../urdu.js";
 
 const PROTECTED = { sanctionedLoadKw: 2, pastSixMonths: [150, 170, 180, 190, 160, 175] };
 
@@ -60,4 +62,42 @@ test("appliance input that is not a label reading is refused", () => {
   assert.equal(applianceUnits({ items: [{ name: "fan", watts: 0, hoursPerDay: 5 }] }).ok, false);
   assert.equal(applianceUnits({ items: [{ name: "fan", watts: 80, hoursPerDay: 25 }] }).ok, false);
   assert.equal(applianceUnits({ items: [{ name: "fan", watts: 80, hoursPerDay: 5 }], cutPerDay: -1 }).ok, false);
+});
+
+test("daily budgets keep the promise they make, on every pace", () => {
+  for (let units = 1; units < 200; units += 1) {
+    for (const daysPassed of [1, 7, 10, 18, 29]) {
+      const plan = planMonth({ ...PROTECTED, units, daysPassed, targetUnits: 200 });
+      if (!plan.ok) {
+        assert.equal(plan.field, "units");
+        continue;
+      }
+      // Living on the budget stays at or under 200, and one more tenth a day would not.
+      const end = units + plan.unitsPerDayToStayUnder * plan.daysLeft;
+      assert.ok(end <= 200 + 1e-6, `${units} units on day ${daysPassed}`);
+      assert.ok(end + 0.1 * plan.daysLeft > 200 - 1e-6);
+      if (plan.cutPerDayNeeded !== undefined) {
+        const pace = units / daysPassed - plan.cutPerDayNeeded;
+        assert.ok(units + pace * plan.daysLeft <= 200 + 1e-6);
+        assert.ok(plan.cutPerDayNeeded - (units / daysPassed - plan.unitsPerDayToStayUnder) < 0.1 - 1e-7, `cut is rounded up a step too far at ${units} units`);
+      }
+    }
+  }
+});
+
+test("a pace beyond the covered range is refused in plain words", () => {
+  const plan = planMonth({ ...PROTECTED, units: 900, daysPassed: 1 });
+  assert.equal(plan.ok, false);
+  assert.match(plan.reason, /27000 units/);
+});
+
+test("the Urdu summary carries the same numbers as the result", () => {
+  const input = { ...PROTECTED, units: 185 };
+  const bill = computeBill(input);
+  const text = billInUrdu(bill, checkSlabLimit(input));
+  for (const part of [bill.totalText, "15", "Rs 4,398.10", "Rs 17,795.40", "پروٹیکٹڈ"]) {
+    assert.ok(text.includes(part), part);
+  }
+  assert.ok(planInUrdu(planMonth({ ...PROTECTED, units: 130, daysPassed: 18, targetUnits: 200 })).includes("5.8"));
+  assert.ok(billInUrdu(computeBill({ ...input, units: 900 }), checkSlabLimit({ ...input, units: 900 })).includes("سب سے اوپر"));
 });
