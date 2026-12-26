@@ -74,6 +74,11 @@ can use it. It needs only numbers printed on the bill: no account, no sign-in, n
 consumer number. The page works with no AI key, and the shared tools let other agent
 sites reuse the same checked numbers.
 
+## AI use
+
+Built with an AI coding assistant (Claude), which wrote most of the code, with me directing and
+reviewing.
+
 ## Built with
 
 JavaScript, HTML, CSS, Open Agentic Web runtime (Neuro SAN HOCON data model), Node.js test

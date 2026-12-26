@@ -10,7 +10,8 @@ To try the assistant for free, open ⚙ AI model settings and select **Connect w
 Network: https://whatever0148-cmd.github.io/bijli-desk/bijli_desk.network.json
 
 Built by Ahmed (BS Artificial Intelligence, University of Management and Technology,
-Lahore) for the Open Agentic Web Challenge.
+Lahore) for the Open Agentic Web Challenge, with an AI coding assistant (Claude) writing most of
+the code under his direction.
 
 ## Why
 

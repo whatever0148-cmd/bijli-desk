@@ -262,10 +262,10 @@ export function computeBill(input) {
   const fca = input.fcaPerUnit === undefined ? 0 : units * input.fcaPerUnit;
   const qta = input.qtaPerUnit === undefined ? 0 : units * input.qtaPerUnit;
   if (input.fcaPerUnit !== undefined) {
-    lines.push({ label: `FCA from your bill: ${units} units at Rs ${input.fcaPerUnit}`, amount: money(fca) });
+    lines.push({ label: `FCA: ${units} units at Rs ${input.fcaPerUnit}`, amount: money(fca) });
   }
   if (input.qtaPerUnit !== undefined) {
-    lines.push({ label: `QTA from your bill: ${units} units at Rs ${input.qtaPerUnit}`, amount: money(qta) });
+    lines.push({ label: `QTA: ${units} units at Rs ${input.qtaPerUnit}`, amount: money(qta) });
   }
   const total = energy + fixed + minimumTopUp + fca + qta;
   return {
