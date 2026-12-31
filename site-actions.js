@@ -3,8 +3,7 @@
 // "actions.agentTools" become model tools, called website_<name>.
 // The numbers come from tariff.js, the same code the page's own form uses.
 import { App } from "./script.js";
-import { TARIFF, computeBill } from "./tariff.js";
-import { APPLIANCE_DESCRIPTION, APPLIANCE_SCHEMA, PLAN_DESCRIPTION, HOUSEHOLD_PROPERTIES, PLAN_SCHEMA, computeAppliances, computeLimit, computePlan, compareUnits } from "./bill-tools.js";
+import { APPLIANCE_DESCRIPTION, APPLIANCE_SCHEMA, BILL_SCHEMA, COMPARE_SCHEMA, PLAN_DESCRIPTION, HOUSEHOLD_PROPERTIES, PLAN_SCHEMA, calculateBill, computeAppliances, computeLimit, computePlan, compareUnits, readSchedule } from "./bill-tools.js";
 
 /**
  * Describes the site's operations as actions the agents can call.
@@ -34,20 +33,11 @@ class SiteActions {
   static scheduleAction() {
     return {
       name: "get_tariff_schedule",
-      description: "Read the notified A-1 residential schedule: each slab's Rs per unit and fixed Rs per kW, protected and lifeline rules, what is not included, the notified FCA and QTA and their bill months, dates and the official source link. Call it before answering about rates, slabs or rules.",
+      description: "Read today's date and the notified A-1 residential schedule: each slab's Rs per unit and fixed Rs per kW, protected and lifeline rules, what is not included, and the FCA and QTA of each bill month on file, with source links. Call it before answering about rates, slabs, rules or months.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: SiteActions.schedule,
+      execute: readSchedule,
     };
-  }
-
-  /**
-   * Return a copy of the schedule.
-   *
-   * :return: The schedule as plain data.
-   */
-  static schedule() {
-    return JSON.parse(JSON.stringify(TARIFF));
   }
 
   /**
@@ -58,10 +48,10 @@ class SiteActions {
   static calculateAction() {
     return {
       name: "calculate_bill",
-      description: "Work out one month's base bill (energy, fixed charge, any FCA or QTA given) with each line, the group (lifeline, protected, unprotected) and why. No taxes. Changes nothing on the page. Returns ok false with a reason when a detail is missing.",
+      description: "Work out one month's base bill (energy, fixed charge, any FCA or QTA given or on file for billMonth) with each line, the group (lifeline, protected, unprotected) and why. No taxes. Changes nothing on the page. Returns ok false with a reason when a detail is missing.",
       effect: "read",
-      inputSchema: { type: "object", additionalProperties: false, required: ["units", "sanctionedLoadKw"], properties: HOUSEHOLD_PROPERTIES },
-      execute: computeBill,
+      inputSchema: BILL_SCHEMA,
+      execute: calculateBill,
     };
   }
 
@@ -75,7 +65,7 @@ class SiteActions {
       name: "check_slab_limit",
       description: "For the units so far this month: units left in the current slab, what one unit over adds, and, for a protected household near 200, what losing protected status costs over 6 months. Changes nothing on the page.",
       effect: "read",
-      inputSchema: { type: "object", additionalProperties: false, required: ["units", "sanctionedLoadKw"], properties: HOUSEHOLD_PROPERTIES },
+      inputSchema: BILL_SCHEMA,
       execute: computeLimit,
     };
   }
@@ -116,23 +106,11 @@ class SiteActions {
    * :return: The action definition.
    */
   static tableAction() {
-    const properties = { ...HOUSEHOLD_PROPERTIES };
-    delete properties.units;
     return {
       name: "compare_units",
       description: "Work out the base bill at each step of a range of monthly units, such as 150 to 250 in steps of 10, for a table or chart. At most 60 rows. Changes nothing on the page.",
       effect: "read",
-      inputSchema: {
-        type: "object",
-        additionalProperties: false,
-        required: ["sanctionedLoadKw", "fromUnits", "toUnits", "stepUnits"],
-        properties: {
-          ...properties,
-          fromUnits: { type: "integer", minimum: 0, maximum: 5000, description: "First monthly units value." },
-          toUnits: { type: "integer", minimum: 0, maximum: 5000, description: "Last monthly units value." },
-          stepUnits: { type: "integer", minimum: 1, maximum: 1000, description: "Units between rows." },
-        },
-      },
+      inputSchema: COMPARE_SCHEMA,
       execute: compareUnits,
     };
   }

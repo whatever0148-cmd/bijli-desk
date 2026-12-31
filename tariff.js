@@ -3,6 +3,7 @@
 //
 // Every number here comes from NEPRA's own notified schedule. Nothing is estimated.
 // Code computes the numbers; the assistant only explains them.
+import { adjustmentsForBill, checkBillMonth } from "./adjustments.js";
 
 /**
  * The notified residential schedule (A-1, sanctioned load below 5 kW, postpaid, non time
@@ -149,6 +150,9 @@ export function checkInput(input) {
   }
   if (input.pastSixMonths !== undefined) {
     const past = input.pastSixMonths;
+    if (Array.isArray(past) && past.length < 6 && past.every(isUnits)) {
+      return { ok: false, reason: "Fewer than 6 past months were given. Give all 6 from the bill's history table. For a new connection with less history, give the category printed on the bill instead.", field: "pastSixMonths" };
+    }
     if (!Array.isArray(past) || past.length !== 6 || !past.every(isUnits)) {
       return { ok: false, reason: "Past 6 months must be exactly 6 whole numbers of units, from the history table on the bill.", field: "pastSixMonths" };
     }
@@ -160,6 +164,15 @@ export function checkInput(input) {
     const value = input[field];
     if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || Math.abs(value) > 50)) {
       return { ok: false, reason: `${field === "fcaPerUnit" ? "FCA" : "QTA"} must be rupees per unit from the bill, between -50 and 50.`, field };
+    }
+  }
+  if (input.fcaMonthUnits !== undefined && !isUnits(input.fcaMonthUnits)) {
+    return { ok: false, reason: "Units of the FCA's month must be a whole number of units, from the bill's history table.", field: "fcaMonthUnits" };
+  }
+  if (input.billMonth !== undefined) {
+    const month = checkBillMonth(input);
+    if (!month.ok) {
+      return month;
     }
   }
   const category = input.category === undefined ? "auto" : input.category;
@@ -224,7 +237,9 @@ function slabFor(group, units) {
  * Work out the base bill for one month from the notified schedule.
  *
  * :param input: {units, sanctionedLoadKw, phase?, pastSixMonths?, highestLast12Months?,
- *   fcaPerUnit?, qtaPerUnit?, category?}.
+ *   fcaPerUnit?, qtaPerUnit?, category?, billMonth?, fcaMonthUnits?}. With billMonth
+ *   ("YYYY-MM") the FCA and QTA on file for that month are added. fcaMonthUnits are the units
+ *   the FCA is charged on, when they are another month's.
  * :return: {ok: true, ...breakdown} or {ok: false, reason, field}.
  */
 export function computeBill(input) {
@@ -259,13 +274,16 @@ export function computeBill(input) {
       lines.push({ label: `Minimum monthly charge (${phase} phase) top-up`, amount: money(minimumTopUp) });
     }
   }
-  const fca = input.fcaPerUnit === undefined ? 0 : units * input.fcaPerUnit;
-  const qta = input.qtaPerUnit === undefined ? 0 : units * input.qtaPerUnit;
-  if (input.fcaPerUnit !== undefined) {
-    lines.push({ label: `FCA: ${units} units at Rs ${input.fcaPerUnit}`, amount: money(fca) });
+  const month = input.billMonth === undefined ? null : adjustmentsForBill(input, status.group);
+  const { fcaPerUnit, qtaPerUnit } = month ?? input;
+  const fcaUnits = input.fcaMonthUnits ?? units;
+  const fca = fcaPerUnit === undefined ? 0 : fcaUnits * fcaPerUnit;
+  const qta = qtaPerUnit === undefined ? 0 : units * qtaPerUnit;
+  if (fcaPerUnit !== undefined) {
+    lines.push({ label: `FCA: ${fcaUnits} units at Rs ${fcaPerUnit}`, amount: money(fca) });
   }
-  if (input.qtaPerUnit !== undefined) {
-    lines.push({ label: `QTA: ${units} units at Rs ${input.qtaPerUnit}`, amount: money(qta) });
+  if (qtaPerUnit !== undefined) {
+    lines.push({ label: `QTA: ${units} units at Rs ${qtaPerUnit}`, amount: money(qta) });
   }
   const total = energy + fixed + minimumTopUp + fca + qta;
   return {
@@ -286,6 +304,7 @@ export function computeBill(input) {
     notIncluded: TARIFF.notIncluded,
     tariffId: TARIFF.id,
     source: TARIFF.source.name,
+    ...(month ? { adjustmentsUsed: month.used } : {}),
   };
 }
 
@@ -304,7 +323,7 @@ export function checkSlabLimit(input) {
   }
   const limit = now.slab.to;
   if (limit === null) {
-    return { ok: true, units: now.units, group: now.group, unitsLeft: null, message: "This month is already in the top slab, so there is no further jump.", now: summary(now) };
+    return { ok: true, units: now.units, group: now.group, unitsLeft: null, message: "This month is already in the top slab, so there is no further jump.", now: summary(now), ...monthUsed(now) };
   }
   const atLimit = computeBill({ ...input, units: limit });
   const overLimit = computeBill({ ...input, units: limit + 1 });
@@ -319,6 +338,7 @@ export function checkSlabLimit(input) {
     oneUnitOver: summary(overLimit),
     jumpForOneUnit: money(overLimit.totalBeforeTaxes - atLimit.totalBeforeTaxes),
     jumpText: rupees(overLimit.totalBeforeTaxes - atLimit.totalBeforeTaxes),
+    ...monthUsed(now),
   };
   if (now.group === "protected" && limit === 200 && overLimit.losesProtection && Array.isArray(input.pastSixMonths)) {
     result.protectedCliff = sixMonthCost(input);
@@ -335,7 +355,7 @@ export function checkSlabLimit(input) {
  */
 function sixMonthCost(input) {
   const usual = Math.round(input.pastSixMonths.reduce((sum, units) => sum + units, 0) / 6);
-  const base = { ...input, units: usual, fcaPerUnit: undefined, qtaPerUnit: undefined };
+  const base = { ...input, units: usual, fcaPerUnit: undefined, qtaPerUnit: undefined, billMonth: undefined, fcaMonthUnits: undefined };
   const asProtected = computeBill({ ...base, category: "protected", pastSixMonths: undefined, highestLast12Months: undefined });
   const asUnprotected = computeBill({ ...base, category: "unprotected", pastSixMonths: undefined, highestLast12Months: undefined });
   const extra = 6 * (asUnprotected.totalBeforeTaxes - asProtected.totalBeforeTaxes);
@@ -360,6 +380,16 @@ function summary(bill) {
 }
 
 /**
+ * The FCA and QTA a bill used, when it was worked out for a named bill month.
+ *
+ * :param bill: A computeBill result.
+ * :return: {adjustmentsUsed} or {}.
+ */
+function monthUsed(bill) {
+  return bill.adjustmentsUsed ? { adjustmentsUsed: bill.adjustmentsUsed } : {};
+}
+
+/**
  * Bills for a range of monthly units, for a table or a chart.
  *
  * :param input: The household's details; units is ignored.
@@ -373,12 +403,14 @@ export function billTable(input, from, to, step) {
     return { ok: false, reason: "Give a range of units from 0 to 5000 with at most 60 rows.", field: "from" };
   }
   const rows = [];
+  let used = {};
   for (let units = from; units <= to; units += step) {
     const bill = computeBill({ ...input, units });
     if (!bill.ok) {
       return bill;
     }
     rows.push(summary(bill));
+    used = monthUsed(bill);
   }
-  return { ok: true, rows };
+  return { ok: true, rows, ...used };
 }

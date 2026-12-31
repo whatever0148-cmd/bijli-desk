@@ -1,0 +1,716 @@
+[
+ {
+  "q": "protected 150 in 2026-12",
+  "input": {
+   "units": 150,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "2026-12"
+  },
+  "want": 2912.72
+ },
+ {
+  "q": "protected 150 in 2027-01",
+  "input": {
+   "units": 150,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "2027-01"
+  },
+  "want": 2912.72
+ },
+ {
+  "q": "protected 150 in 2027-02",
+  "input": {
+   "units": 150,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "2027-02"
+  },
+  "want": 2912.72
+ },
+ {
+  "q": "unprotected 260 in 2026-03",
+  "input": {
+   "units": 260,
+   "sanctionedLoadKw": 3,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ],
+   "billMonth": "2026-03",
+   "fcaMonthUnits": 140
+  },
+  "want": 9974.94
+ },
+ {
+  "q": "unprotected 260 in 2026-04",
+  "input": {
+   "units": 260,
+   "sanctionedLoadKw": 3,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ],
+   "billMonth": "2026-04",
+   "fcaMonthUnits": 180
+  },
+  "want": 10003.33
+ },
+ {
+  "q": "unprotected 260 in 2026-05",
+  "input": {
+   "units": 260,
+   "sanctionedLoadKw": 3,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ],
+   "billMonth": "2026-05",
+   "fcaMonthUnits": 300
+  },
+  "want": 9744.04
+ },
+ {
+  "q": "unprotected 260 in 2026-06",
+  "input": {
+   "units": 260,
+   "sanctionedLoadKw": 3,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ],
+   "billMonth": "2026-06",
+   "fcaMonthUnits": 90
+  },
+  "want": 9246.88
+ },
+ {
+  "q": "unprotected 260 in 2026-07",
+  "input": {
+   "units": 260,
+   "sanctionedLoadKw": 3,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ],
+   "billMonth": "2026-07",
+   "fcaMonthUnits": 260
+  },
+  "want": 9227.18
+ },
+ {
+  "q": "unprotected 260 in 2026-08",
+  "input": {
+   "units": 260,
+   "sanctionedLoadKw": 3,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ],
+   "billMonth": "2026-08",
+   "fcaMonthUnits": 199
+  },
+  "want": 9289.03
+ },
+ {
+  "q": "unprotected 260 in 2026-09",
+  "input": {
+   "units": 260,
+   "sanctionedLoadKw": 3,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ],
+   "billMonth": "2026-09",
+   "fcaMonthUnits": 201
+  },
+  "want": 10204.72
+ },
+ {
+  "q": "unprotected 260 in 2026-10",
+  "input": {
+   "units": 260,
+   "sanctionedLoadKw": 3,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ],
+   "billMonth": "2026-10",
+   "fcaMonthUnits": 120
+  },
+  "want": 9924.08
+ },
+ {
+  "q": "unprotected 260 in 2026-11",
+  "input": {
+   "units": 260,
+   "sanctionedLoadKw": 3,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ],
+   "billMonth": "2026-11",
+   "fcaMonthUnits": 175
+  },
+  "want": 10205.32
+ },
+ {
+  "q": "protected, May refund left them out",
+  "input": {
+   "units": 180,
+   "sanctionedLoadKw": 1,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "2026-05",
+   "fcaMonthUnits": 170
+  },
+  "want": 2457.87
+ },
+ {
+  "q": "lifeline in October pays neither",
+  "input": {
+   "units": 45,
+   "sanctionedLoadKw": 1,
+   "category": "lifeline",
+   "billMonth": "2026-10",
+   "fcaMonthUnits": 44
+  },
+  "want": 177.75
+ },
+ {
+  "q": "crossing 200 in December",
+  "input": {
+   "units": 201,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "2026-12"
+  },
+  "want": 8168.11
+ },
+ {
+  "q": "unprotected 0",
+  "input": {
+   "units": 0,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ]
+  },
+  "want": 550.0
+ },
+ {
+  "q": "unprotected 1",
+  "input": {
+   "units": 1,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ]
+  },
+  "want": 572.44
+ },
+ {
+  "q": "unprotected 100",
+  "input": {
+   "units": 100,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ]
+  },
+  "want": 2794.0
+ },
+ {
+  "q": "unprotected 101",
+  "input": {
+   "units": 101,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ]
+  },
+  "want": 3519.91
+ },
+ {
+  "q": "unprotected 200",
+  "input": {
+   "units": 200,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ]
+  },
+  "want": 6382.0
+ },
+ {
+  "q": "unprotected 201",
+  "input": {
+   "units": 201,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ]
+  },
+  "want": 7353.1
+ },
+ {
+  "q": "unprotected 300",
+  "input": {
+   "units": 300,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ]
+  },
+  "want": 10630.0
+ },
+ {
+  "q": "unprotected 301",
+  "input": {
+   "units": 301,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ]
+  },
+  "want": 11774.46
+ },
+ {
+  "q": "unprotected 700",
+  "input": {
+   "units": 700,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ]
+  },
+  "want": 30645.0
+ },
+ {
+  "q": "unprotected 701",
+  "input": {
+   "units": 701,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ]
+  },
+  "want": 34437.2
+ },
+ {
+  "q": "protected 0",
+  "input": {
+   "units": 0,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ]
+  },
+  "want": 400.0
+ },
+ {
+  "q": "protected 100",
+  "input": {
+   "units": 100,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ]
+  },
+  "want": 1454.0
+ },
+ {
+  "q": "protected 101",
+  "input": {
+   "units": 101,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ]
+  },
+  "want": 1667.01
+ },
+ {
+  "q": "protected 200",
+  "input": {
+   "units": 200,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ]
+  },
+  "want": 2955.0
+ },
+ {
+  "q": "lifeline 3 phase none used",
+  "input": {
+   "units": 0,
+   "sanctionedLoadKw": 1,
+   "category": "lifeline",
+   "phase": "three"
+  },
+  "want": 150.0
+ },
+ {
+  "q": "load 1.5 kW",
+  "input": {
+   "units": 130,
+   "sanctionedLoadKw": 1.5,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ]
+  },
+  "want": 1894.3
+ },
+ {
+  "q": "negative FCA from the bill",
+  "input": {
+   "units": 250,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    250,
+    310,
+    280,
+    190,
+    170,
+    220
+   ],
+   "fcaPerUnit": -1.25
+  },
+  "want": 8662.5
+ },
+ {
+  "q": "two readings",
+  "input": {
+   "readings": [
+    4210,
+    4390
+   ],
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ]
+  },
+  "want": 2694.8
+ },
+ {
+  "q": "two readings in January",
+  "input": {
+   "readings": [
+    4210,
+    4390
+   ],
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "2027-01"
+  },
+  "want": 3424.66
+ },
+ {
+  "q": "March 2027 not on file",
+  "input": {
+   "units": 150,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "2027-03"
+  },
+  "want": {
+   "refuse": "billMonth"
+  }
+ },
+ {
+  "q": "January 2026, older tariff",
+  "input": {
+   "units": 150,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "2026-01"
+  },
+  "want": {
+   "refuse": "billMonth"
+  }
+ },
+ {
+  "q": "March 2027 with the bill's own amounts",
+  "input": {
+   "units": 150,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "2027-03",
+   "fcaPerUnit": 1,
+   "qtaPerUnit": 0.5
+  },
+  "want": 2529.5
+ },
+ {
+  "q": "October without August's units",
+  "input": {
+   "units": 150,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "2026-10"
+  },
+  "want": {
+   "refuse": "fcaMonthUnits"
+  }
+ },
+ {
+  "q": "month written badly",
+  "input": {
+   "units": 150,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ],
+   "billMonth": "December"
+  },
+  "want": {
+   "refuse": "billMonth"
+  }
+ },
+ {
+  "q": "meter rolled over",
+  "input": {
+   "readings": [
+    99950,
+    120
+   ],
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ]
+  },
+  "want": {
+   "refuse": "readings"
+  }
+ },
+ {
+  "q": "new home, 3 months",
+  "input": {
+   "units": 150,
+   "sanctionedLoadKw": 2,
+   "pastSixMonths": [
+    100,
+    120,
+    90
+   ]
+  },
+  "want": {
+   "refuse": "pastSixMonths"
+  }
+ },
+ {
+  "q": "5 kW",
+  "input": {
+   "units": 150,
+   "sanctionedLoadKw": 5,
+   "pastSixMonths": [
+    150,
+    160,
+    170,
+    180,
+    190,
+    150
+   ]
+  },
+  "want": {
+   "refuse": "sanctionedLoadKw"
+  }
+ }
+]

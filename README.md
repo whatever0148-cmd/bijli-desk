@@ -51,7 +51,7 @@ written with an AI assistant's help.
 - The action bridge (`bridge/`) shares six reads with every agent site:
   `get_tariff_schedule`, `calculate_bill`, `check_slab_limit`, `compare_units`,
   `plan_month` and `appliance_units`. They run the same code on numbers the caller sends
-  and read nothing from this page. A solar, budgeting or utility site can call
+  and read nothing from this page. The schedule also gives today's date, since a model has no clock. A solar, budgeting or utility site can call
   Bijli Desk's network and get the notified numbers instead of guessing them. The page's
   own form reads and the bill check fill are not shared.
 
@@ -69,8 +69,18 @@ tab keeps using the key until it is closed.
 - Residential A-1, sanctioned load below 5 kW, the 11 ex-WAPDA distribution companies.
   Not K-Electric, time of use meters, prepaid, commercial, industrial or agricultural.
 - Base charges only: energy charge, fixed charge, and FCA and QTA per unit, copied from the bill
-  or filled with the ones notified for December 2026 to February 2027 bills. Those are
-  offered only in those months. No sales tax, income tax, electricity duty or TV fee.
+  or filled with the ones notified for December 2026 to February 2027 bills. The page's button
+  offers those only in those months. No sales tax, income tax, electricity duty, debt surcharge
+  or TV fee.
+- The assistant and the shared tools can also take a bill month from March 2026 to February
+  2027 and add the FCA and QTA NEPRA notified for it (`adjustments.js`). Until November 2026 a
+  bill charged the FCA on the units of two months before, so the tools ask for those units. Any
+  other month is refused with the reason, never counted as zero. Bills before March 2026 used an
+  older base tariff that is not here. Three of the amounts come from press reports of NEPRA's
+  notifications, not from the notifications themselves: the FCA for July and November 2026 bills
+  and the QTA for September to November 2026.
+- NEPRA resets the base tariff once a year. The 2027 reset was due in January 2027 and had not
+  been notified on 30 December 2026, so check the rate per unit on bills from January on.
 - Bijli Desk bills an unprotected month at the reached slab's rate for every unit, which
   is how it reads the schedule. The visitor's bill from the distribution company is the
   final word.
@@ -106,6 +116,7 @@ conformance check on the page in Chrome, on every push.
 | --- | --- |
 | `index.html`, `styles.css`, `script.js` | The page: bill check, month planner, assistant, schedule |
 | `tariff.js` | The notified schedule and the bill math |
+| `adjustments.js` | The FCA and QTA NEPRA notified for each bill month, with sources |
 | `plan.js` | Month planner and appliance units |
 | `urdu.js` | The Urdu summaries |
 | `bill-tools.js` | Input schemas and wrappers shared by the page and the bridge |
@@ -121,9 +132,12 @@ conformance check on the page in Chrome, on every push.
 
 ## How it is tested
 
-35 tests. One compares every bill from 0 to 1,000 units with a separately written sum of the
+40 tests. One compares every bill from 0 to 1,000 units with a separately written sum of the
 schedule. One checks that living on the planner's daily budget really stays within 200 units,
-for every meter reading. Others run the real agent runtime with a scripted model.
+for every meter reading. One asks 42 household questions (bill months, slab edges, meter readings,
+missing details) whose answers a separate script, `tests/questions.py`, worked out from the
+schedule and the orders. The code before bill months were added answered 21 of them; this one
+answers 42. Others run the real agent runtime with a scripted model.
 
 ## Sources
 
@@ -131,6 +145,7 @@ for every meter reading. Others run the real agent runtime with a scripted model
   https://nepra.org.pk/tariff/Tariff/Notifications/2026/02%20Feb/S.R.O.%20279(1)2026%20dated%2012-02-2026.pdf
 - NEPRA, S.R.O. 2353(I)/2026 dated 08-12-2026 (FCA of Rs 2.86 per unit):
   https://nepra.org.pk/tariff/Tariff/Notifications/2026/12%20Dec/SRO2353(I)2026%20FFCA%20XWDISCOs%20Oct-2026%20to%20Dec-2026%20Dated%2008-12-2026.PDF
+- The order or report behind every other month's FCA and QTA is in `adjustments.js`.
 - Dawn, on NEPRA's quarterly adjustment of Rs 1.1948 per unit:
   https://www.dawn.com/news/2050457/nepra-notifies-fresh-rs119-per-unit-hike
 - NEPRA, TRF-100 determination for XWDISCOs, 23-09-2021 (protected and lifeline

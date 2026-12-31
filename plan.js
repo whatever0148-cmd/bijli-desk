@@ -33,6 +33,12 @@ const upTenth = (value) => Math.ceil(value * 10 - 1e-6) / 10;
 const downTenth = (value) => Math.floor(value * 10 + 1e-6) / 10;
 
 /**
+ * Said for a period over 30 days. Source: NEPRA's 2024 billing inquiry, as reported in
+ * https://www.dawn.com/news/1849564
+ */
+const CYCLE_NOTE = "This period is over 30 days. Going by NEPRA's 2024 billing inquiry, such bills are meant to be pro-rated, so the slab may be judged on fewer units than the meter shows. This plan does not pro-rate, so it errs on the careful side.";
+
+/**
  * Plan the rest of a billing month so the household stays at or under a number of units.
  *
  * :param input: The household details, with units used so far, daysPassed, cycleDays and an
@@ -54,8 +60,8 @@ export function planMonth(input) {
   if (!now.ok) {
     return now;
   }
-  if (targetUnits !== undefined && (!Number.isInteger(targetUnits) || targetUnits <= household.units || targetUnits > 5000)) {
-    return { ok: false, reason: "The target must be a whole number of units above the units used so far.", field: "targetUnits" };
+  if (targetUnits !== undefined && (!Number.isInteger(targetUnits) || targetUnits < household.units || targetUnits > 5000)) {
+    return { ok: false, reason: "The target must be a whole number of units, not below the units used so far.", field: "targetUnits" };
   }
   const daysLeft = cycleDays - daysPassed;
   const pace = household.units / daysPassed;
@@ -78,6 +84,12 @@ export function planMonth(input) {
     projectionLosesProtection: now.group === "protected" && projected.now.group === "unprotected",
     nextJumpAfterProjection: projected.unitsLeft === null ? null : { atUnits: projected.limit + 1, unitsToSpare: projected.unitsLeft, jumpText: projected.jumpText },
   };
+  if (projected.adjustmentsUsed) {
+    result.adjustmentsUsed = projected.adjustmentsUsed;
+  }
+  if (cycleDays > 30) {
+    result.cycleNote = CYCLE_NOTE;
+  }
   const target = targetUnits ?? now.limit;
   if (target === undefined || target === null) {
     result.target = null;
